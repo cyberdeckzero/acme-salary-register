@@ -1,6 +1,6 @@
 # ACME salary register
 
-[Open the live app](https://acme-salary-register.vercel.app) · [Download the recorded walkthrough](https://raw.githubusercontent.com/Redclawww/acme-salary-register/main/docs/demo.webm) · [One-page requirements](REQUIREMENTS.md) · [Architecture and roadmap](docs/engineering-plan.md)
+[Open the live app](https://acme-salary-register.vercel.app) · [Download the recorded walkthrough](https://raw.githubusercontent.com/cyberdeckzero/acme-salary-register/main/docs/demo.webm) · [One-page requirements](REQUIREMENTS.md) · [Architecture and roadmap](docs/engineering-plan.md)
 
 A shared, editable **synthetic HR sandbox** for 10,000 employees across five countries. Filter the register by country and department, open an employee, change annual base pay with a reason, and return to the selection to see the revised spend. Each currency has its own headcount, spend and median. The application does not convert currencies or run payroll.
 
