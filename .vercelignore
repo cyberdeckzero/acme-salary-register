@@ -1,0 +1,5 @@
+.env*
+.git
+.superpowers
+test-results
+docs/demo.webm

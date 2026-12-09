@@ -1,17 +1,30 @@
 import { parseSalary } from "./money";
 
 export interface Database {
-  query<T extends Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{rows:T[]}>;
+  query<T extends Record<string, unknown>>(
+    sql: string,
+    params?: unknown[],
+  ): Promise<{ rows: T[] }>;
 }
 export type Employee = {
-  id:string; name:string; country:string; department:string;
-  currency:string; salary:number; version:number;
+  id: string;
+  name: string;
+  country: string;
+  department: string;
+  currency: string;
+  salary: number;
+  version: number;
 };
-type Report = { currency:string; n:number; total:number; median:number };
-export type Filters = { q?:string; country?:string; department?:string; page?:number };
+type Report = { currency: string; n: number; total: number; median: number };
+export type Filters = {
+  q?: string;
+  country?: string;
+  department?: string;
+  page?: number;
+};
 export const pageSize = 25;
 
-export async function directory(db:Database, filters:Filters) {
+export async function directory(db: Database, filters: Filters) {
   const requested = Math.min(400, Math.max(1, Math.floor(filters.page || 1)));
   // Both payloads read the same filtered snapshot. The offset is clamped if a bookmarked page no longer exists.
   const sql = `with cohort as (
@@ -30,18 +43,49 @@ export async function directory(db:Database, filters:Filters) {
     select (select page from pages) as page,
       coalesce((select json_agg(entries order by id) from entries),'[]') as employees,
       coalesce((select json_agg(summaries order by currency) from summaries),'[]') as reports`;
-  const [row] = (await db.query<{page:number; employees:Employee[]; reports:Report[]}>(sql,
-    [(filters.q ?? "").trim(),filters.country ?? "",filters.department ?? "",requested])).rows;
-  return {...row, count:row.reports.reduce((sum, group) => sum + group.n, 0)};
+  const [row] = (
+    await db.query<{ page: number; employees: Employee[]; reports: Report[] }>(
+      sql,
+      [
+        (filters.q ?? "").trim(),
+        filters.country ?? "",
+        filters.department ?? "",
+        requested,
+      ],
+    )
+  ).rows;
+  return {
+    ...row,
+    count: row.reports.reduce((sum, group) => sum + group.n, 0),
+  };
 }
 
-export async function changeSalary(db:Database, id:string, version:number, amount:string, reason:string) {
-  let salary:number;
-  try { salary = parseSalary(amount); } catch { return "invalid" as const; }
+export async function changeSalary(
+  db: Database,
+  id: string,
+  version: number,
+  amount: string,
+  reason: string,
+) {
+  let salary: number;
+  try {
+    salary = parseSalary(amount);
+  } catch {
+    return "invalid" as const;
+  }
   reason = reason.trim();
-  if (!Number.isSafeInteger(version) || version < 1 || reason.length < 1 || reason.length > 240) return "invalid";
+  if (
+    !Number.isSafeInteger(version) ||
+    version < 1 ||
+    reason.length < 1 ||
+    reason.length > 240
+  )
+    return "invalid";
   // One PostgreSQL statement is one transaction, including the dependent history insert.
-  const {rows} = await db.query<{status:"missing"|"conflict"|"unchanged"|"saved"}>(`
+  const { rows } = await db.query<{
+    status: "missing" | "conflict" | "unchanged" | "saved";
+  }>(
+    `
     with prior as (
       select * from employees where id=$1 for update
     ), changed as (
@@ -55,15 +99,25 @@ export async function changeSalary(db:Database, id:string, version:number, amoun
     select case when exists(select 1 from recorded) then 'saved'
       when not exists(select 1 from prior) then 'missing'
       when (select version from prior)<>$2 then 'conflict' else 'unchanged' end as status`,
-    [id,version,salary,reason]);
+    [id, version, salary, reason],
+  );
   return rows[0].status;
 }
 
-type Change = {version:number; previous_salary:number; new_salary:number; reason:string; changed_at:string};
-export async function employeeDetail(db:Database,id:string) {
-  const {rows} = await db.query<{employee:Employee; history:Change[]}>(`
+type Change = {
+  version: number;
+  previous_salary: number;
+  new_salary: number;
+  reason: string;
+  changed_at: string;
+};
+export async function employeeDetail(db: Database, id: string) {
+  const { rows } = await db.query<{ employee: Employee; history: Change[] }>(
+    `
     select row_to_json(e) as employee, coalesce((select json_agg(s order by version desc)
       from salary_changes s where s.employee_id=e.id),'[]') as history
-    from employees e where e.id=$1`,[id]);
+    from employees e where e.id=$1`,
+    [id],
+  );
   return rows[0];
 }
