@@ -1,5 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+test("reset clears visible controls as well as the selected population", async ({
+  page,
+}) => {
+  await page.goto("/?country=India&department=Sales&q=Alex");
+  await page.getByRole("link", { name: "Reset", exact: true }).click();
+  await expect(page.getByLabel("Country")).toHaveValue("");
+  await expect(page.getByLabel("Department")).toHaveValue("");
+  await expect(page.getByLabel("Employee search")).toHaveValue("");
+  await expect(page.getByText("10,000 matching employees")).toBeVisible();
+});
+
 test("HR can trace a salary decision into the cohort's spend", async ({
   page,
 }) => {

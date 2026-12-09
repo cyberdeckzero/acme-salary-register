@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS employees (
+CREATE TABLE IF NOT EXISTS public.employees (
   id text PRIMARY KEY,
   name text NOT NULL,
   country text NOT NULL,
@@ -8,8 +8,8 @@ CREATE TABLE IF NOT EXISTS employees (
   version integer NOT NULL DEFAULT 1 CHECK (version > 0)
 );
 
-CREATE TABLE IF NOT EXISTS salary_changes (
-  employee_id text NOT NULL REFERENCES employees(id),
+CREATE TABLE IF NOT EXISTS public.salary_changes (
+  employee_id text NOT NULL REFERENCES public.employees(id),
   version integer NOT NULL,
   previous_salary bigint NOT NULL,
   new_salary bigint NOT NULL CHECK (new_salary <> previous_salary),

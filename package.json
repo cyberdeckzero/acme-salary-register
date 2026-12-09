@@ -8,6 +8,7 @@
     "start": "next start",
     "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
     "test": "vitest run src/lib",
+    "test:postgres": "vitest run tests/integration",
     "test:e2e": "playwright test"
   },
   "dependencies": {

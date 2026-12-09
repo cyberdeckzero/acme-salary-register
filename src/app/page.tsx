@@ -31,7 +31,7 @@ export default async function Home({
       <p className="intro">
         Explore annual base pay and maintain employee salary records.
       </p>
-      <form className="filters" action="/">
+      <form key={query.toString()} className="filters" action="/">
         <label>
           Employee search
           <input
@@ -73,7 +73,7 @@ export default async function Home({
           </select>
         </label>
         <button>Apply filters</button>
-        <Link href="/">Reset</Link>
+        <a href="/">Reset</a>
       </form>
       <section aria-label="Pay report">
         <div className="section-title">

@@ -17,7 +17,7 @@ try {
   await client.query("COMMIT");
   console.log(
     "Roster ready:",
-    (await client.query("select count(*) from employees")).rows[0].count,
+    (await client.query("select count(*) from public.employees")).rows[0].count,
   );
 } catch (error) {
   await client.query("ROLLBACK");

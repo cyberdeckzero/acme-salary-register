@@ -28,7 +28,7 @@ export async function directory(db: Database, filters: Filters) {
   const requested = Math.min(400, Math.max(1, Math.floor(filters.page || 1)));
   // Both payloads read the same filtered snapshot. The offset is clamped if a bookmarked page no longer exists.
   const sql = `with cohort as (
-    select * from employees where
+    select * from public.employees where
       ($1='' or strpos(lower(name),lower($1))>0 or strpos(lower(id),lower($1))>0)
       and ($2='' or country=$2) and ($3='' or department=$3)
     ), summaries as (
@@ -87,13 +87,13 @@ export async function changeSalary(
   }>(
     `
     with prior as (
-      select * from employees where id=$1 for update
+      select * from public.employees where id=$1 for update
     ), changed as (
-      update employees e set salary=$3, version=p.version+1 from prior p
+      update public.employees e set salary=$3, version=p.version+1 from prior p
       where e.id=p.id and p.version=$2 and p.salary<>$3
       returning e.id,e.version,p.salary as previous_salary,e.salary
     ), recorded as (
-      insert into salary_changes(employee_id,version,previous_salary,new_salary,reason)
+      insert into public.salary_changes(employee_id,version,previous_salary,new_salary,reason)
       select id,version,previous_salary,salary,$4 from changed returning version
     )
     select case when exists(select 1 from recorded) then 'saved'
@@ -115,8 +115,8 @@ export async function employeeDetail(db: Database, id: string) {
   const { rows } = await db.query<{ employee: Employee; history: Change[] }>(
     `
     select row_to_json(e) as employee, coalesce((select json_agg(s order by version desc)
-      from salary_changes s where s.employee_id=e.id),'[]') as history
-    from employees e where e.id=$1`,
+      from public.salary_changes s where s.employee_id=e.id),'[]') as history
+    from public.employees e where e.id=$1`,
     [id],
   );
   return rows[0];

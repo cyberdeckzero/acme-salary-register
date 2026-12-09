@@ -3,7 +3,7 @@ WITH markets(country, currency, baseline, market) AS (
          ('United Kingdom','GBP',52000,2), ('Germany','EUR',61000,3),
          ('Canada','CAD',79000,4)
 )
-INSERT INTO employees(id, name, country, department, currency, salary)
+INSERT INTO public.employees(id, name, country, department, currency, salary)
 SELECT 'EMP-' || lpad(i::text,5,'0'),
   (ARRAY['Avery','Sofia','Arjun','Maya','Emma','Liam','Noah','Amara','Nora','Leo','Isha','Ravi','Alex'])[1 + i % 13]
   || ' ' ||
