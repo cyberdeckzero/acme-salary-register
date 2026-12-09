@@ -1,5 +1,9 @@
 "use client";
 import { useActionState } from "react";
+import { Check, LoaderCircle } from "lucide-react";
+import { Button } from "../../../components/ui/button";
+import { Input } from "../../../components/ui/input";
+import { Textarea } from "../../../components/ui/textarea";
 import { save } from "./actions";
 import type { Employee } from "../../../lib/register";
 
@@ -14,7 +18,7 @@ export function SalaryForm({ employee: e }: { employee: Employee }) {
       <p>Effective immediately. Use fictional data only.</p>
       <label>
         New annual base ({e.currency})
-        <input
+        <Input
           key={e.version}
           name="amount"
           inputMode="decimal"
@@ -25,17 +29,29 @@ export function SalaryForm({ employee: e }: { employee: Employee }) {
       </label>
       <label>
         Reason
-        <textarea
+        <Textarea
           name="reason"
           required
           maxLength={240}
           placeholder="Why is this salary changing?"
         />
       </label>
-      <button disabled={pending}>
+      <Button disabled={pending}>
+        {pending && (
+          <LoaderCircle className="pending-icon" aria-hidden="true" />
+        )}
         {pending ? "Saving…" : "Save salary change"}
-      </button>
-      <span role="status">{message}</span>
+      </Button>
+      <span
+        role="status"
+        className={
+          message === "Salary change recorded."
+            ? "save-success"
+            : "save-message"
+        }
+      >
+        {message === "Salary change recorded." && <Check size={16} />} {message}
+      </span>
     </form>
   );
 }

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BookOpen, FlaskConical } from "lucide-react";
+import "@fontsource-variable/source-serif-4/wght.css";
 import "./style.css";
 
 export const metadata = {
@@ -10,15 +12,22 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <header>
+        <a href="#main-content" className="skip">
+          Skip to content
+        </a>
+        <header className="masthead">
           <div className="bar">
             <Link className="brand" href="/">
-              ACME<span> / </span>People operations
+              <BookOpen size={24} aria-hidden="true" /> ACME
+              <span className="brand-context">People operations</span>
             </Link>
-            <span className="badge">Synthetic HR sandbox</span>
+            <span className="badge">
+              <FlaskConical size={14} aria-hidden="true" />
+              Synthetic HR sandbox
+            </span>
           </div>
         </header>
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
         <footer>
           ACME People Operations · Assessment workspace · Fictional employee
           data only
